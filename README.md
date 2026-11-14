@@ -1,51 +1,104 @@
 # intent-log
 
-并行 LLM worker 的意图日志实验。独立于 Kira，不依赖其代码、配置、数据或凭据。
+**[English](README.md) · [简体中文](README.zh-CN.md)**
 
-## 问题
+**A coordination component for parallel AI agents: shared decision logs, dependency tracking, and local repair.**
 
-多个 LLM worker 并行做决定（出题、写章节、改代码），决定之间要满足语义不变量：不重复、不矛盾、合起来覆盖目标。
-经典并发控制假设参与者读到最新状态就会据此正确写入；LLM 不满足这个假设，读到了仍写出冲突值是常态。
-所以要先搞清楚失败是哪一类，再决定用什么机制：
+intent-log is being built to connect to agent runtimes. Its purpose is to let agents work in parallel, exchange consequential decisions through a log, and repair affected work when a dependency changes—while unrelated tasks continue.
 
-- **STALE**：提交时所依据的状态里还没有对方，共享状态帮不了它。
-- **SEEN_VIOLATED**：对方的意图已在它的上下文里，它仍提出同样的意图。
-- **DRIFT**：声明的意图与对方不同，实现出来的东西却重复。
+**Status:** component prototype. The decision log and bounded repair runtime exist. A reusable agent integration interface and a repository-agent reference adapter are being designed in [spec 008](specs/008-repository-agent-local-repair.md); they are not available as a stable SDK yet.
 
-方法是把每张任务的生成过程记成追加日志：worker 起跑时记下它看到的最新 seq（`based_on_seq`），提交时同时记下声明的意图与实现的结果；事后由判官标出重复，再按日志把每个冗余实例归类。
+## What it does
 
-## 阶段
+Consider three agents working on an API project:
 
-- **A 研究仪器**（当前）：SQLite 事件日志、带并发上限 k 的协调器、纯函数分类器，以及公开文本出题、API 接口迁移和确定性模拟领域；比较失败分类、接受校验与运行中局部修补。
-- **B 可复用原语**（待 A 的数据）：从 `intentlog/` 抽包。
+- Agent A changes an API contract.
+- Agent B is writing a client against the previous contract.
+- Agent C is working on an independent module.
 
-目前已完成 001～007 的批准范围。最新实验让多个 worker 并行迁移订单 API：一个更新接口契约，一个编写客户端和请求示例，另一个处理无关任务；依赖版本变化通过日志被发现后，重新安排受影响的局部工作。
+The intended workflow is for A's published decision to enter the shared log, for B to receive the relevant change at a checkpoint, and for the coordinator to validate and schedule local repair where needed. C can continue its own work. The component tracks which versions each result used and checks those versions before accepting a replacement.
 
-007 的自然时序网格中，16 个 run 交付 64 个产物，通过 176 项功能检查；受控迟到小试验证了 worker 首轮完成后仍可重新取得修补任务。自然样本没有出现有害更新在依赖方首轮完成后才到达的情况，尚不能证明该路径的自然发生率、稳定加速或日志优于直接消息。详见 [007 证据与局限](specs/007-evidence.md)。项目仍是有限任务下的研究原型，尚未抽取通用协作包。
+## Component responsibilities
 
-## Spec-driven 开发
+| Responsibility | Purpose |
+|---|---|
+| Decision log | Give published decisions an ordered, inspectable history. |
+| Context and dependency tracking | Record what each submission was based on using sequence numbers and dependency versions. |
+| Change delivery | Supply relevant updates at agent checkpoints, with a consumption boundary. |
+| Validation and local repair | Recheck affected work and give its owner a bounded repair task when checks fail. |
+| Publication and completion checks | Prevent old candidates from overwriting newer work or an unfinished repair from being counted as complete. |
 
-先写 spec 和可验证的验收条件，用户评审关键决策后再实现与验证；行为或范围变化先改 spec。
+The coordinator is the only log writer; agents submit decisions and candidates through their adapter. Logs hold decisions, version references, and results rather than token streams or private reasoning.
 
-- [开发流程与 spec 索引](specs/README.md)
-- [001：全并行臂 harness 与失败分类](specs/001-parallel-arm-harness.md)
-- [003：意图先行的增量接受实验](specs/003-intent-first-acceptance.md)
-- [A 阶段综合报告](reports/phase-a-synthesis.md)
-- [005：候选过时与接受校验的离线对照及证据](specs/005-evidence.md)
-- [006：真实 API 迁移任务中的运行中局部修补](specs/006-live-local-repair.md)（v0.1 已验收；[验证与人工评阅结果](specs/006-evidence.md)）
-- [007：无屏障并行与迟到变更修补](specs/007-unbarriered-late-repair.md)（v0.1 已验收；[验证与人工评阅结果](specs/007-evidence.md)）
+## How agents will connect
 
-## 运行
+The planned integration boundary is an adapter around an agent's existing work loop. The agent runtime owns model calls and tool execution; intent-log coordinates shared decisions, dependency changes, and repair work.
 
-```bash
-python3 -B -m unittest discover -v
+```mermaid
+flowchart LR
+    Agents[Parallel agents] <--> Adapter[Runtime adapter]
+    Adapter <--> Coordinator[intent-log coordinator]
+    Coordinator --> Log[Decision log]
+    Coordinator <--> Checks[Validation callbacks]
+    Coordinator --> Repair[Local repair task]
+    Repair --> Adapter
 ```
 
-真实模型实验见 `experiments/`，需要环境变量中的 API key，并受本地预算闸约束。
-本地可将 key 填入已被 `.gitignore` 忽略的 `.env` 文件；运行前在同一终端执行 `source .env`。
+This diagram describes the target integration model. The reusable adapter contract remains under review in spec 008.
 
-## 仓库内容与复现范围
+| Integration point | What the runtime supplies or receives |
+|---|---|
+| Task context | Task identity, owner, allowed changes, artifact snapshot, and declared dependencies. |
+| Safe checkpoint | Relevant decisions since the last consumed boundary, delivered before the next model step. |
+| Candidate submission | Artifact references, the base version, and the dependency versions actually used. |
+| Repair handling | Changed dependencies, failed checks, the permitted repair scope, and the remaining budget. |
 
-仓库包含源码、离线单元测试、spec 和汇总证据。`artifacts/` 中的本地实验数据库、配置和评阅材料不随源码发布；证据文档指向该目录的链接是原始实验记录位置，在仅有源码的副本中不可访问。API key、`.env` 和 IDE 配置也不纳入版本控制。
+Integration requires a validation callback that can check the task's actual invariants. The first adapter will use explicit dependencies and file ownership; automatic discovery of arbitrary semantic dependencies is future work. Initial work completion does not end repair responsibility until the enclosing run has finished.
 
-离线测试不需要模型凭据，也不发起真实模型调用。历史实验入口并不都能从源码副本直接重跑：例如 007 入口需要 006 原始配置中的冻结源码哈希（`artifacts/local-repair-grid-2026-11-09/config.json`）。当前源码发布不包含完整实验复现数据集；不得把单元测试通过当作历史实验已复现。
+## Available today
+
+- **Decision-log primitive:** [`EventLog`](intentlog/log.py) provides SQLite append, ordered reads, and sequence tracking.
+- **Bounded coordination and repair:** [`reactive_repair.py`](intentlog/reactive_repair.py) implements dependency rechecks, repair scheduling, owner reactivation, and completion checks for the current bounded task shape. Its entry point still uses experiment-specific configuration.
+- **Domain integration example:** [`domains/d2_api/`](domains/d2_api/__init__.py) supplies artifact generation, dependency fingerprints, and validation for the API migration task.
+- **Next integration milestone:** [008](specs/008-repository-agent-local-repair.md) proposes a component integration prototype, a file-and-test agent reference adapter, and integration documentation. It is a draft awaiting review.
+
+Source code is available in this repository. There is no published package or stable cross-framework adapter API yet.
+
+## Try the log primitive
+
+Clone the repository and run this coordinator-side example from its root:
+
+```bash
+git clone https://github.com/ZHS10920/intent-log.git
+cd intent-log
+```
+
+```python
+from intentlog.log import EventLog
+
+log = EventLog(":memory:")
+cursor = 0
+
+# Application-defined event, appended by the coordinator.
+log.append("demo", "contract_changed", {
+    "worker_id": "api-agent",
+    "query_parameter": "state",
+})
+updates = [event for event in log.read("demo") if event["seq"] > cursor]
+print([(event["seq"], event["type"]) for event in updates])
+cursor = updates[-1]["seq"] if updates else cursor
+log.close()
+```
+
+Expected output: `[(1, 'contract_changed')]`. This demonstrates storage and cursor-based consumption using the existing API. The application-defined event does not automatically trigger repair; that requires coordinator and adapter integration.
+
+The implementation uses the Python standard library. Current [project metadata](pyproject.toml) declares Python 3.13 or later. This example needs no API key or model calls.
+
+## Documentation
+
+- [Agent integration design — spec 008](specs/008-repository-agent-local-repair.md): proposed lifecycle, tools, permissions, and acceptance criteria.
+- [Development and validation](docs/development.md): test commands, fresh-clone limitations, and offline validation.
+- [Specs and design history](specs/README.md): component behavior and design decisions. Detailed specs are currently primarily in Chinese.
+- [Local repair validation](specs/007-evidence.md) and [earlier findings](reports/phase-a-synthesis.md): evidence behind the mechanisms and their current limits.
+
+Existing validation covers small, explicit-dependency tasks. General repository integration, production operation, and consistent performance benefits remain to be established.
