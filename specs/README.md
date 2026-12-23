@@ -14,7 +14,9 @@ Spec 是预期行为、边界与验收依据；代码是实现，测试是证据
 | 005 | [受控时序下的候选过时与接受校验](005-controlled-admission-timing.md) | 0.1 Verified；用户于 2026-11-09 批准；离线 26 run 完成，13 对回放一致，不代表真实模型效果 | [实施与验证记录](005-evidence.md)；起草依据：[36 run 历史只读核查](../reports/concurrency-history-audit-2026-11-06.md) |
 | 006 | [真实 API 迁移任务中的运行中局部修补](006-live-local-repair.md) | 0.1 Verified；2026-11-09 获批；两小试、16 正式 run 及全部人工代码盲评完成，效果只限该任务 | [实施记录](006-evidence.md)；90 tests；18 真实 run、81 请求、871 项独立检查、194 项解盲核对；16 run 人工无硬编码／迁移遗漏；折算 0.0944832 CNY |
 | 007 | [无屏障并行与迟到变更修补](007-unbarriered-late-repair.md) | 0.1 Verified；2026-11-09 获批；两迟到小试、16自然正式run与全部人工盲评完成，效果边界保留 | [实施记录](007-evidence.md)；106 tests，34 D4/17隔离集成、18真实run、83请求；折算0.0988248 CNY；人工10组/18run完成，217项解盲核对通过；自然H无首轮完成后更新样本 |
-| 008 | [Agent 协作组件的仓库接入与局部修补](008-repository-agent-local-repair.md) | 0.2 Draft；组件接入原型、参考适配器及集成文档为交付；D-01～D-10 和具体接入契约待评审 | 无实施证据；订单任务为验证载体；建议 E/M/L、两小试＋12 自然 run、独立 60 CNY 预算，均未批准 |
+| 008 | [Agent 协作组件的仓库接入与局部修补](008-repository-agent-local-repair.md) | 0.12 的 T-09b 双语说明 B1～B4 作者走读通过，首次读者未实测；0.11 的 T-09a 无凭据 API 迁移示例切片 S1～S4 Verified；AC-05、AC-06、AC-10、AC-11、AC-12、AC-14 离线部分及 AC-07、AC-09、AC-21 的两条交付后离线路径 Verified，其余范围 Draft | [重复通知与额度回归](../tests/test_duplicate_repair.py)与既有专项共 25 项通过；T-09a 全套 136 项通过。[中文](../examples/README.md)与[英文](../examples/README.en.md)各从独立源码副本运行通过 |
+| 009 | [下游复检失败后转交上游 owner 修复](009-upstream-owner-handoff.md) | 0.1 已批准；交付后转交已实现 | [确定性回归与历史重放](009-evidence.md) |
+| 010 | [交付结果解释](010-delivery-explanation.md) | 0.1 Draft，待评审 | 四组订单归档及 009 转交分析，六种版本组合离线重放；正式入口待实现 |
 
 ## 一次功能迭代
 
