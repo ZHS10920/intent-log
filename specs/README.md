@@ -20,6 +20,7 @@ Spec 是预期行为、边界与验收依据；代码是实现，测试是证据
 | 011 | [Orca 跨 Worktree 交付兼容性复检](011-orca-worktree-compatibility.md) | 0.1 Verified，限本机订单样本 | [验收记录](011-evidence.md) · [插件使用说明](../examples/orca-orders.md) |
 | 012 | [Orca 中围绕交付自动协调](012-orca-coordinated-delivery.md) | 0.1 Verified，限 D-01～04、T-01～03 的受控脚本。[0.2 真实 Agent 设计](012-d05-real-agents.md) 已验证[探针](012-d05a-evidence.md)与[真实自然轮](012-d05b-evidence.md)，T-04d 未触发 | [验收记录](012-evidence.md) · [运行说明](../examples/orca-coordination.md) |
 | 013 | [在日常 Orca 项目中协调并行开发](013-orca-daily-coordination.md) | 0.1 Verified，限 D-01～05、T-01～03 离线部分。[0.2 原会话领修试点](013-d06-real-agents.md) Verified，限 D-06、T-04 的一次受控迟到轮 | [真实验收](013-d06-evidence.md) · [离线验收](013-evidence.md) · [使用说明](../examples/orca-daily.md) |
+| 014 | [Orca 自动发现跨工作区依赖与生成兼容性检查](014-orca-dependency-discovery.md) | 0.1 Verified，限 2026-12-17 批准的 D-01～05、T-01～04 离线范围。[0.2 D-06 复用已有测试](014-d06-existing-tests.md) Implementing，2026-12-21 已批准。0.5 真实 N 联合通过，受控补测混合失败未派修，两类代码修复仅离线验证 | [已有测试实测](014-d06-evidence.md) · [离线验收](014-evidence.md) · [使用说明](../examples/orca-daily.md) · 24 个固定场景、4 个留出场景、013 归档与第二组接口 |
 
 ## 一次功能迭代
 
