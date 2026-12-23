@@ -17,6 +17,9 @@ Spec 是预期行为、边界与验收依据；代码是实现，测试是证据
 | 008 | [Agent 协作组件的仓库接入与局部修补](008-repository-agent-local-repair.md) | 0.12 的 T-09b 双语说明 B1～B4 作者走读通过，首次读者未实测；0.11 的 T-09a 无凭据 API 迁移示例切片 S1～S4 Verified；AC-05、AC-06、AC-10、AC-11、AC-12、AC-14 离线部分及 AC-07、AC-09、AC-21 的两条交付后离线路径 Verified，其余范围 Draft | [重复通知与额度回归](../tests/test_duplicate_repair.py)与既有专项共 25 项通过；T-09a 全套 136 项通过。[中文](../examples/README.md)与[英文](../examples/README.en.md)各从独立源码副本运行通过 |
 | 009 | [下游复检失败后转交上游 owner 修复](009-upstream-owner-handoff.md) | 0.1 已批准；交付后转交已实现 | [确定性回归与历史重放](009-evidence.md) |
 | 010 | [交付结果解释](010-delivery-explanation.md) | 0.1 Draft，待评审 | 四组订单归档及 009 转交分析，六种版本组合离线重放；正式入口待实现 |
+| 011 | [Orca 跨 Worktree 交付兼容性复检](011-orca-worktree-compatibility.md) | 0.1 Verified，限本机订单样本 | [验收记录](011-evidence.md) · [插件使用说明](../examples/orca-orders.md) |
+| 012 | [Orca 中围绕交付自动协调](012-orca-coordinated-delivery.md) | 0.1 Verified，限 D-01～04、T-01～03 的受控脚本。[0.2 真实 Agent 设计](012-d05-real-agents.md) 已验证[探针](012-d05a-evidence.md)与[真实自然轮](012-d05b-evidence.md)，T-04d 未触发 | [验收记录](012-evidence.md) · [运行说明](../examples/orca-coordination.md) |
+| 013 | [在日常 Orca 项目中协调并行开发](013-orca-daily-coordination.md) | 0.1 Verified，限 D-01～05、T-01～03 离线部分。[0.2 原会话领修试点](013-d06-real-agents.md) Verified，限 D-06、T-04 的一次受控迟到轮 | [真实验收](013-d06-evidence.md) · [离线验收](013-evidence.md) · [使用说明](../examples/orca-daily.md) |
 
 ## 一次功能迭代
 

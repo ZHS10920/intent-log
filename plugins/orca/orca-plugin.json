@@ -1,0 +1,20 @@
+{
+  "manifestVersion": 2,
+  "id": "intent-log",
+  "name": "Intent Log",
+  "version": "0.3.0",
+  "description": "Coordinate opt-in local worktrees or compare order deliveries.",
+  "engines": { "orca": ">=1.4.311" },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "worker.mjs",
+  "contributes": {
+    "statusBarItems": [{ "id": "orders", "text": "Orders · idle" }],
+    "panels": [
+      { "id": "daily", "title": "项目协作", "icon": "blocks", "entry": "daily-panel.tsx", "ui": "components" },
+      { "id": "compare", "title": "Intent Log", "icon": "blocks", "entry": "panel.tsx", "ui": "components" },
+      { "id": "run", "title": "订单协作", "icon": "blocks", "entry": "run.tsx", "ui": "components" }
+    ]
+  },
+  "capabilities": [{ "kind": "workspace:read" }]
+}

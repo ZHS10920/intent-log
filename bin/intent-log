@@ -1,0 +1,9 @@
+#!/usr/bin/python3 -IB
+"""Run the trusted installation, never Python modules in the calling workspace."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from examples.orca_daily.tool import main
+
+raise SystemExit(main())

@@ -1,0 +1,13 @@
+{
+  "manifestVersion": 2,
+  "id": "intent-log-probe",
+  "name": "Intent Log · Orders Lab",
+  "version": "0.1.0",
+  "description": "Supervise bounded order experiments in disposable Orca profiles only.",
+  "engines": {"orca": ">=1.4.311"},
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "worker.mjs",
+  "contributes": {"panels": [{"id":"live","title":"订单实验","icon":"blocks","entry":"live.tsx","ui":"components"}],"hooks": [{"event": "agent.launch.before", "onError": "deny"}]},
+  "capabilities": [{"kind": "workspace:read"}, {"kind": "agent:launch"}, {"kind": "terminal:send"}]
+}
